@@ -131,7 +131,7 @@ Ask a question in plain English and get the answer, a table and the SQL behind i
 
 ### How accurate is it?
 
-I wrote 45 test questions with known answers. 23 were used to find and fix mistakes. The other 22 were kept aside for one final score:
+The test set has 45 questions with known answers, each checked in SQL and Python. 23 were used to find and fix mistakes. The other 22 were kept aside for one final score:
 
 | Final test, 22 unseen questions | With business definitions | Without |
 |---|---|---|
@@ -141,7 +141,7 @@ I wrote 45 test questions with known answers. 23 were used to find and fix mista
 
 *Gemini 3.5 Flash-Lite, December 2026, one run of each test. With 18 questions, each one is worth about 6 points, so treat the scores as a guide.*
 
-**What I learned**
+**What the tests showed**
 - **Business definitions made the difference.** Without them, the assistant could not work out average order value or same-store growth, and it gave a return rate of 36% when the real figure is 0.99%.
 - **The one miss looked convincing.** Asked for average orders per buyer, it said it had counted unique orders, but its SQL counted every line item and gave 30.50 instead of 6.60. This is why every answer shows its SQL.
 - **Early mistakes came from mixed-up table names.** Asking for full table names instead of short aliases, and listing how the tables join, took the practice questions from 17 to 18 out of 18.
