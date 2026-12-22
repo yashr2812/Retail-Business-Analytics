@@ -626,5 +626,96 @@
     "split": "final",
     "question": "Which store got the best return on its marketing spend?",
     "reason": "There is no marketing spend data."
+  },
+  {
+    "id": 41,
+    "type": "own",
+    "split": "improve",
+    "question": "What is the buying behaviour difference between married and unmarried customers? Compare revenue per buyer, orders per buyer and average order value.",
+    "sql": "WITH orders AS (SELECT customer_id, COUNT(*) AS orders FROM (SELECT DISTINCT customer_id, store_id, transaction_date FROM transactions) GROUP BY customer_id), spend AS (SELECT t.customer_id, SUM(t.quantity * p.product_retail_price) AS revenue FROM transactions t JOIN products p USING (product_id) GROUP BY t.customer_id) SELECT c.marital_status, SUM(s.revenue) / COUNT(*) AS revenue_per_buyer, 1.0 * SUM(o.orders) / COUNT(*) AS orders_per_buyer, SUM(s.revenue) / SUM(o.orders) AS average_order_value FROM customers c JOIN spend s USING (customer_id) JOIN orders o USING (customer_id) GROUP BY c.marital_status",
+    "columns": [
+      "marital_status",
+      "revenue_per_buyer",
+      "orders_per_buyer",
+      "average_order_value"
+    ],
+    "expected": [
+      [
+        "M",
+        199.9482,
+        6.6377,
+        30.1233
+      ],
+      [
+        "S",
+        199.1877,
+        6.5684,
+        30.3251
+      ]
+    ]
+  },
+  {
+    "id": 42,
+    "type": "own",
+    "split": "final",
+    "question": "Do people buy more in the first week of the month than in the rest of the month? Compare average revenue per day.",
+    "sql": "WITH daily AS (SELECT t.transaction_date, SUM(t.quantity * p.product_retail_price) AS revenue FROM transactions t JOIN products p USING (product_id) GROUP BY t.transaction_date) SELECT CASE WHEN CAST(strftime('%d', transaction_date) AS INTEGER) <= 7 THEN 'days 1-7' ELSE 'rest of month' END AS period, AVG(revenue) AS revenue_per_day FROM daily GROUP BY period",
+    "columns": [
+      "period",
+      "revenue_per_day"
+    ],
+    "expected": [
+      [
+        "days 1-7",
+        2606.767
+      ],
+      [
+        "rest of month",
+        2626.7127
+      ]
+    ]
+  },
+  {
+    "id": 43,
+    "type": "own",
+    "split": "improve",
+    "question": "Which brand has the most returns?",
+    "sql": "SELECT p.product_brand, SUM(r.quantity) AS units FROM returns r JOIN products p USING (product_id) GROUP BY p.product_brand ORDER BY units DESC LIMIT 1",
+    "columns": [
+      "product_brand",
+      "units"
+    ],
+    "expected": [
+      [
+        "Hermanos",
+        274
+      ]
+    ]
+  },
+  {
+    "id": 44,
+    "type": "own",
+    "split": "final",
+    "question": "Who was the customer who contributed the most revenue, and how much?",
+    "sql": "SELECT c.first_name, c.last_name, SUM(t.quantity * p.product_retail_price) AS revenue FROM transactions t JOIN products p USING (product_id) JOIN customers c USING (customer_id) GROUP BY c.customer_id ORDER BY revenue DESC LIMIT 1",
+    "columns": [
+      "first_name",
+      "last_name",
+      "revenue"
+    ],
+    "expected": [
+      [
+        "Ida",
+        "Rodriguez",
+        2235.43
+      ]
+    ]
+  },
+  {
+    "id": 45,
+    "type": "unanswerable",
+    "split": "improve",
+    "question": "Where should we open more stores, and which ones should we shut down?",
+    "reason": "Store running costs and local demand are not in the data. Sales per store can inform the decision but not settle it."
   }
 ]

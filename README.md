@@ -125,7 +125,7 @@ The calculated columns are **Store Group** (existing vs new in 1998) and **Buyer
 
 ## Key Business Insights
 
-- **New stores drove the growth.** Revenue rose 112%, from ~$565K (1997) to ~$1.2M (1998). About 93% of the increase came from 11 stores with no 1997 sales. The 13 stores that traded in both years grew 8.4%.
+- **Expansion into Mexico and Canada drove the growth.** Revenue rose 112%, from ~$565K (1997) to ~$1.2M (1998). About 93% of the increase came from 11 stores with no 1997 sales: 9 in Mexico and 2 in Canada. The 13 stores that traded in both years are all in the USA and grew 8.4%.
 - **Store rankings change on a like-for-like year.** Stores 13 and 17 lead on two-year totals only because they traded in both years. In 1998 they ranked 4th and 5th, behind Stores 12, 8 and 19, and Store 13's revenue fell 4.6%.
 - **Store format matters most.** Deluxe Supermarkets averaged ~$84.6K in 1998 and Small Groceries ~$5K, so stores should be compared within the same format.
 - **A fifth of buyers bring in most of the revenue.** The top 20% (Gold) generate 58% of revenue and place 17.7 orders each, against 2.5 for the bottom half (Bronze). 86% of buyers ordered more than once.
