@@ -81,23 +81,23 @@ Python was used to validate the SQL findings, explore the data statistically, an
 The SQL and Python findings were translated into six interactive Power BI dashboards for ongoing executive use.
 
 1. **Sales Analysis**
-   ![](https://github.com/yashr2812/Maven-Market-Analysis/blob/main/images/mavend_page-0001.jpg)
+   ![Sales Analysis dashboard](images/mavend_page-0001.jpg)
 2. **Orders Overview**
-   ![](https://github.com/yashr2812/Maven-Market-Analysis/blob/main/images/mavend_page-0002.jpg)
+   ![Orders Overview dashboard](images/mavend_page-0002.jpg)
 3. **Profit Analysis**
-   ![](https://github.com/yashr2812/Maven-Market-Analysis/blob/main/images/mavend_page-0003.jpg)
+   ![Profit Analysis dashboard](images/mavend_page-0003.jpg)
 4. **Returns Analysis**
-   ![](https://github.com/yashr2812/Maven-Market-Analysis/blob/main/images/mavend_page-0004.jpg)
+   ![Returns Analysis dashboard](images/mavend_page-0004.jpg)
 5. **Customer Insights**
-   ![](https://github.com/yashr2812/Maven-Market-Analysis/blob/main/images/mavend_page-0005.jpg)
+   ![Customer Insights dashboard](images/mavend_page-0005.jpg)
 6. **Store Performance**
-   ![](https://github.com/yashr2812/Maven-Market-Analysis/blob/main/images/mavend_page-0006.jpg)
+   ![Store Performance dashboard](images/mavend_page-0006.jpg)
 
 ### DAX measures
 
-[`powerbi/measures.dax`](powerbi/measures.dax) defines 11 measures for this model, with the value each one should return:
+[`powerbi/measures.dax`](powerbi/measures.dax) lists the 11 DAX measures in the model. Ten of them drive cards and charts in the dashboard:
 
-| Measure | Expected value |
+| Measure | Value |
 |---|---|
 | Total Revenue | $1,764,546 |
 | Profit Margin % | 59.7% |
@@ -111,7 +111,7 @@ The SQL and Python findings were translated into six interactive Power BI dashbo
 | Same-Store Growth % | 8.4% |
 | New-Store Share of Growth % | 92.5% |
 
-To add them, open the `.pbix` in Power BI Desktop, paste the file into DAX query view, run it, and click **Update model: Add new measure** above each measure.
+The values were checked against the CSV files. To run the check yourself, paste the file into DAX query view in Power BI Desktop.
 
 ## Key Business Insights
 
@@ -137,7 +137,7 @@ To add them, open the `.pbix` in Power BI Desktop, paste the file into DAX query
 - Clean, structured, multi-table data model joined across transactions, products, customers, stores, regions, and returns
 - SQL views and business queries designed around real executive questions
 - Python-based statistical validation, Pareto analysis, and segmentation
-- Calculated columns in Power BI, plus a DAX measure library for same-store growth, return rate and repeat rate
+- DAX measures for same-store growth, return rate, repeat rate and average order value, plus calculated columns in Power BI
 - Timeline and trend-based visualizations across both fiscal years
 - Slicers and filters (e.g., customer country) for interactive exploration
 - A full business intelligence consulting report translating findings into executive recommendations
