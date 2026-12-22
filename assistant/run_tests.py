@@ -65,12 +65,14 @@ def ask_with_patience(client, question, model=DEFAULT_MODEL, use_definitions=Tru
         try:
             return ask(client, question, model, use_definitions)
         except Exception as problem:
-            busy = getattr(problem, "status_code", None) in (429, 500, 503, 504)
-            if not busy:
+            code = getattr(problem, "status_code", None)
+            if code not in (429, 500, 503, 504):
                 raise
+            reason = "You reached a free-tier limit" if code == 429 else "Google's model is busy"
             if wait is None:
+                print(f"  {reason}: {problem}")
                 return None
-            print(f"  Google is busy or a limit was reached. Trying again in {wait} seconds.")
+            print(f"  {reason}. Trying again in {wait} seconds.")
             time.sleep(wait)
 
 
@@ -89,7 +91,7 @@ def run(client, folder, split="improve", model=DEFAULT_MODEL, use_definitions=Tr
             continue
         answer = ask_with_patience(client, question["question"], model, use_definitions)
         if answer is None:
-            print(f"\nStopped at {len(results)} of {len(questions)}. Google is still busy, or you have reached the free limit.")
+            print(f"\nStopped at {len(results)} of {len(questions)}. The reason is shown above.")
             print("Your progress is saved. Run this cell again later to continue.")
             break
         answer["correct"] = is_correct(question, answer)
