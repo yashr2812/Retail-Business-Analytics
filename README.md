@@ -78,24 +78,33 @@ Python was used to validate the SQL findings, explore the data statistically, an
 
 ## Part 3 — Power BI Dashboards
 
-The SQL and Python findings were translated into six interactive Power BI dashboards for ongoing executive use.
+The SQL and Python findings were translated into a seven-page interactive Power BI dashboard.
 
-1. **Sales Analysis**
-   ![Sales Analysis dashboard](images/mavend_page-0001.jpg)
-2. **Orders Overview**
-   ![Orders Overview dashboard](images/mavend_page-0002.jpg)
-3. **Profit Analysis**
-   ![Profit Analysis dashboard](images/mavend_page-0003.jpg)
-4. **Returns Analysis**
-   ![Returns Analysis dashboard](images/mavend_page-0004.jpg)
-5. **Customer Insights**
-   ![Customer Insights dashboard](images/mavend_page-0005.jpg)
-6. **Store Performance**
-   ![Store Performance dashboard](images/mavend_page-0006.jpg)
+1. **Executive Summary:** what drove growth, why, and what to do next
+
+   ![Executive Summary dashboard](images/mavend_page-0001.jpg)
+2. **Sales Analysis**
+
+   ![Sales Analysis dashboard](images/mavend_page-0002.jpg)
+3. **Orders Overview**
+
+   ![Orders Overview dashboard](images/mavend_page-0003.jpg)
+4. **Profit Analysis**
+
+   ![Profit Analysis dashboard](images/mavend_page-0004.jpg)
+5. **Returns Analysis**
+
+   ![Returns Analysis dashboard](images/mavend_page-0005.jpg)
+6. **Customer Insights**
+
+   ![Customer Insights dashboard](images/mavend_page-0006.jpg)
+7. **Store Performance**
+
+   ![Store Performance dashboard](images/mavend_page-0007.jpg)
 
 ### DAX measures
 
-[`powerbi/measures.dax`](powerbi/measures.dax) lists the 11 DAX measures in the model. Ten of them drive cards and charts in the dashboard:
+[`powerbi/measures.dax`](powerbi/measures.dax) lists the model's 12 DAX measures and 2 calculated columns. Every measure drives at least one card or chart in the dashboard:
 
 | Measure | Value |
 |---|---|
@@ -108,10 +117,11 @@ The SQL and Python findings were translated into six interactive Power BI dashbo
 | Returned Retail Value | $17,432 |
 | Revenue 1998 | $1,199,308 |
 | Profit 1998 | $715,693 |
+| Revenue per Store 1998 | $49,971 |
 | Same-Store Growth % | 8.4% |
 | New-Store Share of Growth % | 92.5% |
 
-The values were checked against the CSV files. To run the check yourself, paste the file into DAX query view in Power BI Desktop.
+The calculated columns are **Store Group** (existing vs new in 1998) and **Buyer Segment** (Gold, Silver, Bronze by spend). The values were checked against the CSV files. To run the check yourself, paste the file into DAX query view in Power BI Desktop.
 
 ## Key Business Insights
 
@@ -168,7 +178,7 @@ The values were checked against the CSV files. To run the check yourself, paste 
 1. Clone or download this repository.
 2. **SQL:** In `sql/`, run `DataBase Creation`, `Table Creation`, `PK-FK Relation Building`, `Data Insertion(Bulk) - Local` (change the file paths to your `data/` folder first) and `View Creation`, in that order. Then run any analysis script. The load script clears the tables first, so it is safe to run again.
 3. **Python:** Open the notebook from the `python/` folder and run the cells to reproduce the data merge, KPIs, and visualizations.
-4. **Power BI:** Open the `.pbix` file in Power BI Desktop and use the slicers and visuals to explore the six core dashboard areas.
+4. **Power BI:** Open the `.pbix` file in Power BI Desktop and use the slicers and visuals to explore the seven dashboard pages.
 5. Refer to the `reports/` folder for the full written business analysis and executive recommendations.
 6. Focus on 1997–1998 insights to identify trends, seasonality, and performance patterns across the business.
 
