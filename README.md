@@ -1,6 +1,6 @@
-# Retail Business Analytics — SQL, Python & Power BI
+# Retail Business Analytics — SQL, Python, Power BI & AI
 
-An end-to-end business analytics project on Maven Market's retail operations, combining **SQL Server** for data consolidation and querying, **Python** for statistical analysis and exploratory visualization, and **Power BI** for interactive executive dashboards. The project transforms two years (1997–1998) of raw transactional data into actionable business insights across sales, profitability, customers, products, stores, and returns.
+An end-to-end business analytics project on Maven Market's retail operations, combining **SQL Server** for data consolidation and querying, **Python** for statistical analysis and exploratory visualization, **Power BI** for interactive executive dashboards, and an **AI assistant** that answers plain-English questions about the data. The project transforms two years (1997–1998) of raw transactional data into actionable business insights across sales, profitability, customers, products, stores, and returns.
 
 ## Objective
 
@@ -123,6 +123,31 @@ The SQL and Python findings were translated into a seven-page interactive Power 
 
 The calculated columns are **Store Group** (existing vs new in 1998) and **Buyer Segment** (Gold, Silver, Bronze by spend). The values were checked against the CSV files. To run the check yourself, paste the file into DAX query view in Power BI Desktop.
 
+## Part 4 — AI Data Assistant
+
+Ask a question in plain English and get the answer, a table and the SQL behind it. The assistant sends the question, the table structure and the [business definitions](assistant/business_definitions.md) to Google Gemini, which writes one SQL query. The query then runs on a read-only copy of the data, so every number comes from the database and not from the AI model.
+
+### How accurate is it?
+
+I wrote 45 test questions with known answers. 23 were used to find and fix mistakes. The other 22 were kept aside for one final score:
+
+| Final test, 22 unseen questions | With business definitions | Without |
+|---|---|---|
+| Answerable questions correct | **17 of 18 (94%)** | 14 of 18 (78%) |
+| Unanswerable questions refused | 4 of 4 | 4 of 4 |
+| Average cost per question at paid prices | $0.0007 | $0.0005 |
+
+*Gemini 3.5 Flash-Lite, December 2026, one run of each test. With 18 questions, each one is worth about 6 points, so treat the scores as a guide.*
+
+**What I learned**
+- **Business definitions made the difference.** Without them, the assistant could not work out average order value or same-store growth, and it gave a return rate of 36% when the real figure is 0.99%.
+- **The one miss looked convincing.** Asked for average orders per buyer, it said it had counted unique orders, but its SQL counted every line item and gave 30.50 instead of 6.60. This is why every answer shows its SQL.
+- **Early mistakes came from mixed-up table names.** Asking for full table names instead of short aliases, and listing how the tables join, took the practice questions from 17 to 18 out of 18.
+
+**Safety:** the assistant can only read data, runs one query at a time, and stops after 10 seconds or 100 rows.
+
+**Try it:** open [the notebook in Google Colab](https://colab.research.google.com/github/yashr2812/Retail-Business-Analytics/blob/main/assistant/ask_the_data.ipynb) with your own free Gemini API key.
+
 ## Key Business Insights
 
 - **Expansion into Mexico and Canada drove the growth.** Revenue rose 112%, from ~$565K (1997) to ~$1.2M (1998). About 93% of the increase came from 11 stores with no 1997 sales: 9 in Mexico and 2 in Canada. The 13 stores that traded in both years are all in the USA and grew 8.4%.
@@ -158,6 +183,7 @@ The calculated columns are **Store Group** (existing vs new in 1998) and **Buyer
 - **Python** (Pandas, NumPy, Matplotlib, Seaborn, Plotly) – Statistical analysis and visualization
 - **Power BI Desktop** – Dashboard design and data modeling
 - **DAX** – Custom calculations and filtering logic
+- **Google Gemini API, SQLite and Streamlit** – AI data assistant, its test set and web app
 - **Excel/CSV** – Source data preparation and initial exploration
 - **Git/GitHub** – Version control and project collaboration
 
@@ -168,6 +194,7 @@ The calculated columns are **Store Group** (existing vs new in 1998) and **Buyer
 ├── sql/                   # SQL scripts — views, KPI queries, business analysis queries
 ├── python/                # Jupyter notebook / analysis.ipynb — data prep, EDA, business analytics
 ├── powerbi/               # .pbix Power BI dashboard file and measures.dax
+├── assistant/             # AI data assistant — app, test questions, test script and Colab notebook
 ├── reports/               # Full business analytics report, plus SQL and Python outputs
 ├── images/                # Dashboard screenshots used in this README
 └── README.md
@@ -179,8 +206,9 @@ The calculated columns are **Store Group** (existing vs new in 1998) and **Buyer
 2. **SQL:** In `sql/`, run `DataBase Creation`, `Table Creation`, `PK-FK Relation Building`, `Data Insertion(Bulk) - Local` (change the file paths to your `data/` folder first) and `View Creation`, in that order. Then run any analysis script. The load script clears the tables first, so it is safe to run again.
 3. **Python:** Open the notebook from the `python/` folder and run the cells to reproduce the data merge, KPIs, and visualizations.
 4. **Power BI:** Open the `.pbix` file in Power BI Desktop and use the slicers and visuals to explore the seven dashboard pages.
-5. Refer to the `reports/` folder for the full written business analysis and executive recommendations.
-6. Focus on 1997–1998 insights to identify trends, seasonality, and performance patterns across the business.
+5. **AI assistant:** In `assistant/`, run `pip install -r requirements.txt` and `python build_database.py`. Add your key to `.streamlit/secrets.toml` in the main folder as `GEMINI_API_KEY = "your-key"`, then run `streamlit run assistant/app.py` from the main folder.
+6. Refer to the `reports/` folder for the full written business analysis and executive recommendations.
+7. Focus on 1997–1998 insights to identify trends, seasonality, and performance patterns across the business.
 
 ## Author
 
