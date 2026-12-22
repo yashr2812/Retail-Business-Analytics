@@ -110,7 +110,7 @@ The SQL and Python findings were translated into six interactive Power BI dashbo
 | Same-Store Growth % | 8.4% |
 | New-Store Share of Growth % | 92.5% |
 
-To add them, open the `.pbix` in Power BI Desktop, paste the file into DAX query view, run it, and select **Update model with changes**.
+To add them, open the `.pbix` in Power BI Desktop, paste the file into DAX query view, run it, and click **Update model: Add new measure** above each measure.
 
 ## Key Business Insights
 

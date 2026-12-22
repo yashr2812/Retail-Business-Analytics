@@ -4,7 +4,8 @@
 // 1. Open mavend.pbix in Power BI Desktop and go to DAX query view (left-hand bar).
 // 2. Paste this whole file into a query tab and press Run.
 // 3. Compare the result with the expected values at the bottom of this file.
-// 4. Select "Update model with changes" to save all 10 measures to the model.
+// 4. Click "Update model: Add new measure" above each MEASURE, from top to bottom,
+//    to save all 10 measures to the model.
 //
 // NOTES
 // - One order = one customer, one store, one day. The data has no order number.
