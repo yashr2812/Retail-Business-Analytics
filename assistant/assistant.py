@@ -20,7 +20,8 @@ DEFAULT_MODEL = "gemini-3.5-flash-lite"
 
 # Raise this when the prompt or logic changes, so test results are kept apart.
 # v1: first version. v2: one more try when a query fails.
-VERSION = "v2"
+# v3: full table names instead of aliases, and a list of how tables join.
+VERSION = "v3"
 
 MAX_ROWS = 100
 MAX_SECONDS = 10
@@ -29,12 +30,23 @@ INSTRUCTIONS = """You answer questions about Maven Market, a grocery chain, by w
 
 Rules:
 - Use only the tables and columns listed below.
+- Write full table names, such as products.product_retail_price. Do not use short aliases such as T1 or T2.
+- Before using a column, check in the list which table it belongs to.
 - Write one SELECT statement that returns just what was asked: the names and the numbers behind the answer.
 - If the question asks for the highest, lowest or top few, return only those rows.
 - Give percentages as numbers from 0 to 100.
 - Dates are text in the form YYYY-MM-DD.
 - If the data cannot answer the question, set answerable to false, leave sql empty and say what is missing. Never guess or use a substitute measure.
 - In explanation, say in one or two plain sentences how the query answers the question, or why the data cannot. Do not state any numbers.
+"""
+
+TABLE_LINKS = """How the tables join:
+- transactions.product_id = products.product_id
+- transactions.customer_id = customers.customer_id
+- transactions.store_id = stores.store_id
+- returns.product_id = products.product_id
+- returns.store_id = stores.store_id
+- stores.region_id = regions.region_id
 """
 
 ANSWER_FORMAT = {
@@ -71,7 +83,7 @@ def describe_tables():
 
 
 def build_prompt(use_definitions=True):
-    prompt = f"{INSTRUCTIONS}\n# Tables\n\n{describe_tables()}\n"
+    prompt = f"{INSTRUCTIONS}\n# Tables\n\n{describe_tables()}\n\n{TABLE_LINKS}"
     if use_definitions:
         prompt += "\n" + DEFINITIONS.read_text(encoding="utf-8")
     return prompt
