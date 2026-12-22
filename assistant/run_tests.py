@@ -59,7 +59,7 @@ def is_correct(question, answer):
     return True
 
 
-def ask_with_patience(client, question, model, use_definitions):
+def ask_with_patience(client, question, model=DEFAULT_MODEL, use_definitions=True):
     """Wait and retry when Google is busy or the per-minute limit is reached."""
     for wait in (20, 60, None):
         try:
@@ -89,7 +89,7 @@ def run(client, folder, split="improve", model=DEFAULT_MODEL, use_definitions=Tr
             continue
         answer = ask_with_patience(client, question["question"], model, use_definitions)
         if answer is None:
-            print(f"\nStopped at {len(results)} of {len(questions)}. This looks like the free limit.")
+            print(f"\nStopped at {len(results)} of {len(questions)}. Google is still busy, or you have reached the free limit.")
             print("Your progress is saved. Run this cell again later to continue.")
             break
         answer["correct"] = is_correct(question, answer)
