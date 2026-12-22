@@ -8,7 +8,7 @@ import json
 import time
 from pathlib import Path
 
-from assistant import DEFAULT_MODEL, HERE, ask
+from assistant import DEFAULT_MODEL, HERE, VERSION, ask
 
 QUESTIONS = json.loads((HERE / "test_questions.json").read_text(encoding="utf-8"))
 
@@ -81,7 +81,7 @@ def run(client, folder, split="improve", model=DEFAULT_MODEL, use_definitions=Tr
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     label = "with" if use_definitions else "without"
-    path = folder / f"{model}_{label}-definitions_{split}.json"
+    path = folder / f"{VERSION}_{model}_{label}-definitions_{split}.json"
     results = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
     questions = [q for q in QUESTIONS if q["split"] == split]

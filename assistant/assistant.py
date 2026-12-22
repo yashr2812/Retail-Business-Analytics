@@ -16,7 +16,12 @@ HERE = Path(__file__).parent
 DATABASE = HERE / "maven_market.db"
 DEFINITIONS = HERE / "business_definitions.md"
 
-DEFAULT_MODEL = "gemini-3.8-flash"
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
+
+# Raise this when the prompt or logic changes, so test results are kept apart.
+# v1: first version. v2: one more try when a query fails.
+VERSION = "v2"
+
 MAX_ROWS = 100
 MAX_SECONDS = 10
 
@@ -100,11 +105,29 @@ def run_query(sql):
 
 
 def ask(client, question, model=DEFAULT_MODEL, use_definitions=True):
-    """Answer one question. Problems with the model's query are returned in 'error'."""
+    """Answer one question. If the query fails, the model sees the error and gets one more try."""
     started = time.monotonic()
+    prompt = build_prompt(use_definitions)
+    answer = ask_once(client, prompt, question, model)
+    if answer["error"]:
+        retry = ask_once(client, prompt, (
+            f"{question}\n\nYour previous query failed.\n"
+            f"Query: {answer['sql']}\nError: {answer['error']}\n"
+            "Check it against the table list and write a corrected query."
+        ), model)
+        retry["first_error"] = answer["error"]
+        retry["input_tokens"] += answer["input_tokens"]
+        retry["output_tokens"] += answer["output_tokens"]
+        answer = retry
+    answer["seconds"] = round(time.monotonic() - started, 1)
+    return answer
+
+
+def ask_once(client, prompt, question, model):
+    """Get one query from the model and run it. Problems are returned in 'error'."""
     interaction = client.interactions.create(
         model=model,
-        system_instruction=build_prompt(use_definitions),
+        system_instruction=prompt,
         input=question,
         response_format={
             "type": "text",
@@ -127,7 +150,6 @@ def ask(client, question, model=DEFAULT_MODEL, use_definitions=True):
             answer["rows"] = [list(row) for row in rows]
     except (ValueError, TypeError, KeyError, sqlite3.Error, sqlite3.Warning) as problem:
         answer["error"] = str(problem)
-    answer["seconds"] = round(time.monotonic() - started, 1)
     return answer
 
 
