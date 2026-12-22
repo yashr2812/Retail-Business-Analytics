@@ -95,7 +95,7 @@ The SQL and Python findings were translated into six interactive Power BI dashbo
 
 ### DAX measures
 
-[`powerbi/measures.dax`](powerbi/measures.dax) defines 10 measures for this model, with the value each one should return:
+[`powerbi/measures.dax`](powerbi/measures.dax) defines 11 measures for this model, with the value each one should return:
 
 | Measure | Expected value |
 |---|---|
@@ -107,6 +107,7 @@ The SQL and Python findings were translated into six interactive Power BI dashbo
 | Return Rate % | 0.99% |
 | Returned Retail Value | $17,432 |
 | Revenue 1998 | $1,199,308 |
+| Profit 1998 | $715,693 |
 | Same-Store Growth % | 8.4% |
 | New-Store Share of Growth % | 92.5% |
 

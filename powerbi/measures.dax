@@ -5,7 +5,7 @@
 // 2. Paste this whole file into a query tab and press Run.
 // 3. Compare the result with the expected values at the bottom of this file.
 // 4. Click "Update model: Add new measure" above each MEASURE, from top to bottom,
-//    to save all 10 measures to the model.
+//    to save all 11 measures to the model.
 //
 // NOTES
 // - One order = one customer, one store, one day. The data has no order number.
@@ -69,6 +69,14 @@ DEFINE
                 && 'Total Transactions'[transaction_date] < DATE ( 1999, 1, 1 )
         )
 
+    /// 1998 profit, for ranking stores on a like-for-like year.
+    MEASURE 'Total Transactions'[Profit 1998] =
+        CALCULATE (
+            SUM ( 'Total Transactions'[Profit_Total] ),
+            'Total Transactions'[transaction_date] >= DATE ( 1998, 1, 1 )
+                && 'Total Transactions'[transaction_date] < DATE ( 1999, 1, 1 )
+        )
+
     /// 1998 vs 1997 growth, counting only stores that also traded in 1997.
     MEASURE 'Total Transactions'[Same-Store Growth %] =
         VAR ExistingStores =
@@ -120,6 +128,7 @@ ROW (
     "Return Rate %", [Return Rate %],
     "Returned Retail Value", [Returned Retail Value],
     "Revenue 1998", [Revenue 1998],
+    "Profit 1998", [Profit 1998],
     "Same-Store Growth %", [Same-Store Growth %],
     "New-Store Share of Growth %", [New-Store Share of Growth %]
 )
@@ -133,5 +142,6 @@ ROW (
 // Return Rate %                0.0099   (0.99%)
 // Returned Retail Value        17,432.40
 // Revenue 1998                 1,199,308.31
+// Profit 1998                  715,693.30
 // Same-Store Growth %          0.0840   (8.4%)
 // New-Store Share of Growth %  0.9251   (92.5%)
