@@ -2,6 +2,8 @@
 
 An end-to-end business analytics project on Maven Market's retail operations, combining **SQL Server** for data consolidation and querying, **Python** for statistical analysis and exploratory visualization, **Power BI** for interactive executive dashboards, and an **AI assistant** that answers plain-English questions about the data. The project transforms two years (1997–1998) of raw transactional data into actionable business insights across sales, profitability, customers, products, stores, and returns.
 
+**[Try the live AI assistant](https://ask-maven-market.streamlit.app/)** · [Read the full report](reports/Retail%20Business%20Analytics%20Report.pdf) · [See the dashboard](#part-3--power-bi-dashboards)
+
 ## Objective
 
 To build a complete analytics workflow — from raw retail transaction data to executive-ready insight — that supports data-driven decision-making across the key operational areas of a multi-region grocery retail business.
@@ -146,7 +148,7 @@ I wrote 45 test questions with known answers. 23 were used to find and fix mista
 
 **Safety:** the assistant can only read data, runs one query at a time, and stops after 10 seconds or 100 rows.
 
-**Try it:** open [the notebook in Google Colab](https://colab.research.google.com/github/yashr2812/Retail-Business-Analytics/blob/main/assistant/ask_the_data.ipynb) with your own free Gemini API key.
+**Try it:** use the [live app](https://ask-maven-market.streamlit.app/), which may take a minute to wake up. To run the tests yourself, open [the notebook in Google Colab](https://colab.research.google.com/github/yashr2812/Retail-Business-Analytics/blob/main/assistant/ask_the_data.ipynb) with your own free Gemini API key.
 
 ## Key Business Insights
 
