@@ -73,6 +73,19 @@ def load_table(connection, table, filenames):
             connection.executemany(f"INSERT INTO {table} VALUES ({marks})", rows)
 
 
+def add_indexes(connection):
+    """Indexes keep joins fast, like the primary keys in the SQL Server version."""
+    for table, column in [
+        ("customers", "customer_id"), ("products", "product_id"),
+        ("stores", "store_id"), ("regions", "region_id"),
+    ]:
+        connection.execute(f"CREATE UNIQUE INDEX {table}_key ON {table} ({column})")
+    for table in ("transactions", "returns"):
+        connection.execute(f"CREATE INDEX {table}_product ON {table} (product_id)")
+    connection.execute("CREATE INDEX transactions_customer ON transactions (customer_id)")
+    connection.execute("ANALYZE")
+
+
 def main():
     DATABASE.unlink(missing_ok=True)  # start clean, so no row is loaded twice
     connection = sqlite3.connect(DATABASE)
@@ -80,6 +93,7 @@ def main():
         load_table(connection, table, filenames)
         count = connection.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
         print(f"{table:<13}{count:>8,} rows")
+    add_indexes(connection)
     connection.commit()
 
     revenue = connection.execute(

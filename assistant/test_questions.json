@@ -251,7 +251,12 @@
         "12",
         120160.84
       ]
-    ]
+    ],
+    "also_accept": {
+      "month": [
+        "December"
+      ]
+    }
   },
   {
     "id": 15,
@@ -364,7 +369,13 @@
         2,
         132666.27
       ]
-    ]
+    ],
+    "also_accept": {
+      "quarter": [
+        "Q2",
+        "Quarter 2"
+      ]
+    }
   },
   {
     "id": 20,
@@ -417,6 +428,9 @@
         "1998",
         39182
       ]
+    ],
+    "labels_not_checked": [
+      "year"
     ]
   },
   {
@@ -652,6 +666,9 @@
         6.5684,
         30.3251
       ]
+    ],
+    "labels_not_checked": [
+      "marital_status"
     ]
   },
   {
@@ -673,6 +690,9 @@
         "rest of month",
         2626.7127
       ]
+    ],
+    "labels_not_checked": [
+      "period"
     ]
   },
   {
