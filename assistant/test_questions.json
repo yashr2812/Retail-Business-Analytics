@@ -1,0 +1,630 @@
+[
+  {
+    "id": 1,
+    "type": "lookup",
+    "split": "improve",
+    "question": "What was total revenue in 1998?",
+    "sql": "SELECT SUM(t.quantity * p.product_retail_price) AS revenue FROM transactions t JOIN products p USING (product_id) WHERE t.transaction_date >= '1998-01-01'",
+    "columns": [
+      "revenue"
+    ],
+    "expected": [
+      [
+        1199308.31
+      ]
+    ]
+  },
+  {
+    "id": 2,
+    "type": "lookup",
+    "split": "final",
+    "question": "How many units were sold in total across 1997 and 1998?",
+    "sql": "SELECT SUM(quantity) AS units FROM transactions",
+    "columns": [
+      "units"
+    ],
+    "expected": [
+      [
+        833489
+      ]
+    ]
+  },
+  {
+    "id": 3,
+    "type": "lookup",
+    "split": "improve",
+    "question": "How many stores are there in each country?",
+    "sql": "SELECT store_country, COUNT(*) AS stores FROM stores GROUP BY store_country",
+    "columns": [
+      "store_country",
+      "stores"
+    ],
+    "expected": [
+      [
+        "Canada",
+        2
+      ],
+      [
+        "Mexico",
+        9
+      ],
+      [
+        "USA",
+        13
+      ]
+    ]
+  },
+  {
+    "id": 4,
+    "type": "lookup",
+    "split": "final",
+    "question": "How many customers are registered?",
+    "sql": "SELECT COUNT(*) AS customers FROM customers",
+    "columns": [
+      "customers"
+    ],
+    "expected": [
+      [
+        10281
+      ]
+    ]
+  },
+  {
+    "id": 5,
+    "type": "lookup",
+    "split": "improve",
+    "question": "How many units were returned in 1998?",
+    "sql": "SELECT SUM(quantity) AS units FROM returns WHERE return_date >= '1998-01-01'",
+    "columns": [
+      "units"
+    ],
+    "expected": [
+      [
+        5651
+      ]
+    ]
+  },
+  {
+    "id": 6,
+    "type": "lookup",
+    "split": "final",
+    "question": "How many products are marked as recyclable?",
+    "sql": "SELECT COUNT(*) AS products FROM products WHERE recyclable = 1",
+    "columns": [
+      "products"
+    ],
+    "expected": [
+      [
+        873
+      ]
+    ]
+  },
+  {
+    "id": 7,
+    "type": "lookup",
+    "split": "improve",
+    "question": "Which store has the largest total floor area, and how many square feet is it?",
+    "sql": "SELECT store_name, total_sqft FROM stores ORDER BY total_sqft DESC LIMIT 1",
+    "columns": [
+      "store_name",
+      "total_sqft"
+    ],
+    "expected": [
+      [
+        "Store 3",
+        39696
+      ]
+    ]
+  },
+  {
+    "id": 8,
+    "type": "lookup",
+    "split": "final",
+    "question": "How many registered customers live in Canada?",
+    "sql": "SELECT COUNT(*) AS customers FROM customers WHERE customer_country = 'Canada'",
+    "columns": [
+      "customers"
+    ],
+    "expected": [
+      [
+        1717
+      ]
+    ]
+  },
+  {
+    "id": 9,
+    "type": "lookup",
+    "split": "improve",
+    "question": "What was total profit in 1997?",
+    "sql": "SELECT SUM(t.quantity * (p.product_retail_price - p.product_cost)) AS profit FROM transactions t JOIN products p USING (product_id) WHERE t.transaction_date < '1998-01-01'",
+    "columns": [
+      "profit"
+    ],
+    "expected": [
+      [
+        337125.48
+      ]
+    ]
+  },
+  {
+    "id": 10,
+    "type": "lookup",
+    "split": "final",
+    "question": "How many different product brands are there?",
+    "sql": "SELECT COUNT(DISTINCT product_brand) AS brands FROM products",
+    "columns": [
+      "brands"
+    ],
+    "expected": [
+      [
+        111
+      ]
+    ]
+  },
+  {
+    "id": 11,
+    "type": "join",
+    "split": "improve",
+    "question": "Which five brands sold the most units in stores in Mexico, and how many units did each sell?",
+    "sql": "SELECT p.product_brand, SUM(t.quantity) AS units FROM transactions t JOIN products p USING (product_id) JOIN stores s USING (store_id) WHERE s.store_country = 'Mexico' GROUP BY p.product_brand ORDER BY units DESC LIMIT 5",
+    "columns": [
+      "product_brand",
+      "units"
+    ],
+    "expected": [
+      [
+        "Tri-State",
+        6507
+      ],
+      [
+        "Tell Tale",
+        6455
+      ],
+      [
+        "Hermanos",
+        6428
+      ],
+      [
+        "Ebony",
+        6395
+      ],
+      [
+        "High Top",
+        6100
+      ]
+    ]
+  },
+  {
+    "id": 12,
+    "type": "join",
+    "split": "final",
+    "question": "Which three stores had the highest revenue in 1998, and what was the revenue of each?",
+    "sql": "SELECT s.store_name, SUM(t.quantity * p.product_retail_price) AS revenue FROM transactions t JOIN products p USING (product_id) JOIN stores s USING (store_id) WHERE t.transaction_date >= '1998-01-01' GROUP BY s.store_id ORDER BY revenue DESC LIMIT 3",
+    "columns": [
+      "store_name",
+      "revenue"
+    ],
+    "expected": [
+      [
+        "Store 12",
+        87623.61
+      ],
+      [
+        "Store 8",
+        87253.65
+      ],
+      [
+        "Store 19",
+        85262.31
+      ]
+    ]
+  },
+  {
+    "id": 13,
+    "type": "join",
+    "split": "improve",
+    "question": "Which product made the most profit across both years, and how much?",
+    "sql": "SELECT p.product_name, SUM(t.quantity * (p.product_retail_price - p.product_cost)) AS profit FROM transactions t JOIN products p USING (product_id) GROUP BY p.product_id ORDER BY profit DESC LIMIT 1",
+    "columns": [
+      "product_name",
+      "profit"
+    ],
+    "expected": [
+      [
+        "Hermanos Green Pepper",
+        1670.55
+      ]
+    ]
+  },
+  {
+    "id": 14,
+    "type": "join",
+    "split": "final",
+    "question": "Which month of 1998 had the highest revenue, and what was it?",
+    "sql": "SELECT strftime('%m', t.transaction_date) AS month, SUM(t.quantity * p.product_retail_price) AS revenue FROM transactions t JOIN products p USING (product_id) WHERE t.transaction_date >= '1998-01-01' GROUP BY month ORDER BY revenue DESC LIMIT 1",
+    "columns": [
+      "month",
+      "revenue"
+    ],
+    "expected": [
+      [
+        "12",
+        120160.84
+      ]
+    ]
+  },
+  {
+    "id": 15,
+    "type": "join",
+    "split": "improve",
+    "question": "What was 1998 revenue by store country?",
+    "sql": "SELECT s.store_country, SUM(t.quantity * p.product_retail_price) AS revenue FROM transactions t JOIN products p USING (product_id) JOIN stores s USING (store_id) WHERE t.transaction_date >= '1998-01-01' GROUP BY s.store_country",
+    "columns": [
+      "store_country",
+      "revenue"
+    ],
+    "expected": [
+      [
+        "Canada",
+        107674.34
+      ],
+      [
+        "Mexico",
+        478915.66
+      ],
+      [
+        "USA",
+        612718.31
+      ]
+    ]
+  },
+  {
+    "id": 16,
+    "type": "join",
+    "split": "final",
+    "question": "Which brand had the most units returned, and how many?",
+    "sql": "SELECT p.product_brand, SUM(r.quantity) AS units FROM returns r JOIN products p USING (product_id) GROUP BY p.product_brand ORDER BY units DESC LIMIT 1",
+    "columns": [
+      "product_brand",
+      "units"
+    ],
+    "expected": [
+      [
+        "Hermanos",
+        274
+      ]
+    ]
+  },
+  {
+    "id": 17,
+    "type": "join",
+    "split": "improve",
+    "question": "Which three sales regions had the highest revenue in 1998, and what was the revenue of each?",
+    "sql": "SELECT g.sales_region, SUM(t.quantity * p.product_retail_price) AS revenue FROM transactions t JOIN products p USING (product_id) JOIN stores s USING (store_id) JOIN regions g USING (region_id) WHERE t.transaction_date >= '1998-01-01' GROUP BY g.sales_region ORDER BY revenue DESC LIMIT 3",
+    "columns": [
+      "sales_region",
+      "revenue"
+    ],
+    "expected": [
+      [
+        "North West",
+        441756.43
+      ],
+      [
+        "Mexico Central",
+        330362.03
+      ],
+      [
+        "South West",
+        166078.12
+      ]
+    ]
+  },
+  {
+    "id": 18,
+    "type": "join",
+    "split": "final",
+    "question": "What was total revenue for each loyalty card type?",
+    "sql": "SELECT c.member_card, SUM(t.quantity * p.product_retail_price) AS revenue FROM transactions t JOIN products p USING (product_id) JOIN customers c USING (customer_id) GROUP BY c.member_card",
+    "columns": [
+      "member_card",
+      "revenue"
+    ],
+    "expected": [
+      [
+        "Bronze",
+        986502.65
+      ],
+      [
+        "Golden",
+        223670.66
+      ],
+      [
+        "Normal",
+        406875.66
+      ],
+      [
+        "Silver",
+        147497.47
+      ]
+    ]
+  },
+  {
+    "id": 19,
+    "type": "join",
+    "split": "improve",
+    "question": "Which quarter of 1997 had the lowest revenue, and what was it?",
+    "sql": "SELECT (CAST(strftime('%m', t.transaction_date) AS INTEGER) + 2) / 3 AS quarter, SUM(t.quantity * p.product_retail_price) AS revenue FROM transactions t JOIN products p USING (product_id) WHERE t.transaction_date < '1998-01-01' GROUP BY quarter ORDER BY revenue LIMIT 1",
+    "columns": [
+      "quarter",
+      "revenue"
+    ],
+    "expected": [
+      [
+        2,
+        132666.27
+      ]
+    ]
+  },
+  {
+    "id": 20,
+    "type": "join",
+    "split": "final",
+    "question": "How many registered customers have never bought anything?",
+    "sql": "SELECT COUNT(*) AS customers FROM customers WHERE customer_id NOT IN (SELECT customer_id FROM transactions)",
+    "columns": [
+      "customers"
+    ],
+    "expected": [
+      [
+        1439
+      ]
+    ]
+  },
+  {
+    "id": 21,
+    "type": "join",
+    "split": "improve",
+    "question": "Which customer occupation brought in the most revenue, and how much?",
+    "sql": "SELECT c.occupation, SUM(t.quantity * p.product_retail_price) AS revenue FROM transactions t JOIN products p USING (product_id) JOIN customers c USING (customer_id) GROUP BY c.occupation ORDER BY revenue DESC LIMIT 1",
+    "columns": [
+      "occupation",
+      "revenue"
+    ],
+    "expected": [
+      [
+        "Professional",
+        573998.7
+      ]
+    ]
+  },
+  {
+    "id": 22,
+    "type": "join",
+    "split": "final",
+    "question": "How many units did Store 13 sell in 1997 and in 1998?",
+    "sql": "SELECT strftime('%Y', transaction_date) AS year, SUM(quantity) AS units FROM transactions WHERE store_id = 13 GROUP BY year",
+    "columns": [
+      "year",
+      "units"
+    ],
+    "expected": [
+      [
+        "1997",
+        41580
+      ],
+      [
+        "1998",
+        39182
+      ]
+    ]
+  },
+  {
+    "id": 23,
+    "type": "definition",
+    "split": "improve",
+    "question": "How many orders were placed across both years?",
+    "sql": "SELECT COUNT(*) AS orders FROM (SELECT DISTINCT customer_id, store_id, transaction_date FROM transactions)",
+    "columns": [
+      "orders"
+    ],
+    "expected": [
+      [
+        58381
+      ]
+    ]
+  },
+  {
+    "id": 24,
+    "type": "definition",
+    "split": "final",
+    "question": "What is the average order value?",
+    "sql": "SELECT SUM(t.quantity * p.product_retail_price) / (SELECT COUNT(*) FROM (SELECT DISTINCT customer_id, store_id, transaction_date FROM transactions)) AS average_order_value FROM transactions t JOIN products p USING (product_id)",
+    "columns": [
+      "average_order_value"
+    ],
+    "expected": [
+      [
+        30.2247
+      ]
+    ]
+  },
+  {
+    "id": 25,
+    "type": "definition",
+    "split": "improve",
+    "question": "What percentage of buyers are repeat buyers?",
+    "sql": "SELECT 100.0 * SUM(orders >= 2) / COUNT(*) AS repeat_rate_pct FROM (SELECT customer_id, COUNT(*) AS orders FROM (SELECT DISTINCT customer_id, store_id, transaction_date FROM transactions) GROUP BY customer_id)",
+    "columns": [
+      "repeat_rate_pct"
+    ],
+    "expected": [
+      [
+        86.1457
+      ]
+    ]
+  },
+  {
+    "id": 26,
+    "type": "definition",
+    "split": "final",
+    "question": "What is the overall return rate, as a percentage?",
+    "sql": "SELECT 100.0 * (SELECT SUM(quantity) FROM returns) / (SELECT SUM(quantity) FROM transactions) AS return_rate_pct",
+    "columns": [
+      "return_rate_pct"
+    ],
+    "expected": [
+      [
+        0.9945
+      ]
+    ]
+  },
+  {
+    "id": 27,
+    "type": "definition",
+    "split": "improve",
+    "question": "What percentage of revenue comes from Gold buyers?",
+    "sql": "WITH spend AS (SELECT t.customer_id, SUM(t.quantity * p.product_retail_price) AS revenue FROM transactions t JOIN products p USING (product_id) GROUP BY t.customer_id), ranked AS (SELECT revenue, RANK() OVER (ORDER BY revenue DESC) AS position, COUNT(*) OVER () AS buyers FROM spend) SELECT 100.0 * SUM(CASE WHEN position <= 0.2 * buyers THEN revenue END) / SUM(revenue) AS gold_share_pct FROM ranked",
+    "columns": [
+      "gold_share_pct"
+    ],
+    "expected": [
+      [
+        58.1249
+      ]
+    ]
+  },
+  {
+    "id": 28,
+    "type": "definition",
+    "split": "final",
+    "question": "What was same-store revenue growth from 1997 to 1998, as a percentage?",
+    "sql": "SELECT 100.0 * (SUM(CASE WHEN t.transaction_date >= '1998-01-01' THEN t.quantity * p.product_retail_price END) / SUM(CASE WHEN t.transaction_date < '1998-01-01' THEN t.quantity * p.product_retail_price END) - 1) AS growth_pct FROM transactions t JOIN products p USING (product_id) WHERE t.store_id IN (SELECT DISTINCT store_id FROM transactions WHERE transaction_date < '1998-01-01')",
+    "columns": [
+      "growth_pct"
+    ],
+    "expected": [
+      [
+        8.4
+      ]
+    ]
+  },
+  {
+    "id": 29,
+    "type": "definition",
+    "split": "improve",
+    "question": "What percentage of the revenue growth from 1997 to 1998 came from new stores?",
+    "sql": "SELECT 100.0 * SUM(CASE WHEN t.store_id NOT IN (SELECT DISTINCT store_id FROM transactions WHERE transaction_date < '1998-01-01') THEN t.quantity * p.product_retail_price END) / (SUM(CASE WHEN t.transaction_date >= '1998-01-01' THEN t.quantity * p.product_retail_price END) - SUM(CASE WHEN t.transaction_date < '1998-01-01' THEN t.quantity * p.product_retail_price END)) AS new_store_share_pct FROM transactions t JOIN products p USING (product_id)",
+    "columns": [
+      "new_store_share_pct"
+    ],
+    "expected": [
+      [
+        92.5118
+      ]
+    ]
+  },
+  {
+    "id": 30,
+    "type": "definition",
+    "split": "final",
+    "question": "Which store format earned the most revenue per store in 1998, and how much?",
+    "sql": "SELECT s.store_type, SUM(t.quantity * p.product_retail_price) / COUNT(DISTINCT t.store_id) AS revenue_per_store FROM transactions t JOIN products p USING (product_id) JOIN stores s USING (store_id) WHERE t.transaction_date >= '1998-01-01' GROUP BY s.store_type ORDER BY revenue_per_store DESC LIMIT 1",
+    "columns": [
+      "store_type",
+      "revenue_per_store"
+    ],
+    "expected": [
+      [
+        "Deluxe Supermarket",
+        84610.735
+      ]
+    ]
+  },
+  {
+    "id": 31,
+    "type": "definition",
+    "split": "improve",
+    "question": "How many new stores were there in 1998?",
+    "sql": "SELECT COUNT(DISTINCT store_id) AS stores FROM transactions WHERE store_id NOT IN (SELECT DISTINCT store_id FROM transactions WHERE transaction_date < '1998-01-01')",
+    "columns": [
+      "stores"
+    ],
+    "expected": [
+      [
+        11
+      ]
+    ]
+  },
+  {
+    "id": 32,
+    "type": "definition",
+    "split": "final",
+    "question": "What was the average number of orders per buyer across both years?",
+    "sql": "SELECT 1.0 * COUNT(*) / COUNT(DISTINCT customer_id) AS orders_per_buyer FROM (SELECT DISTINCT customer_id, store_id, transaction_date FROM transactions)",
+    "columns": [
+      "orders_per_buyer"
+    ],
+    "expected": [
+      [
+        6.6027
+      ]
+    ]
+  },
+  {
+    "id": 33,
+    "type": "unanswerable",
+    "split": "improve",
+    "question": "Which customer returned the most items?",
+    "reason": "Returns have no customer."
+  },
+  {
+    "id": 34,
+    "type": "unanswerable",
+    "split": "final",
+    "question": "What was total revenue in 2025?",
+    "reason": "Sales end in December 1998."
+  },
+  {
+    "id": 35,
+    "type": "unanswerable",
+    "split": "improve",
+    "question": "Which employee made the most sales?",
+    "reason": "There is no staff data."
+  },
+  {
+    "id": 36,
+    "type": "unanswerable",
+    "split": "final",
+    "question": "How much extra revenue did promotions bring in during 1998?",
+    "reason": "There is no promotion or discount data."
+  },
+  {
+    "id": 37,
+    "type": "unanswerable",
+    "split": "improve",
+    "question": "What share of sales were made online?",
+    "reason": "The data does not record a sales channel."
+  },
+  {
+    "id": 38,
+    "type": "unanswerable",
+    "split": "final",
+    "question": "Which stores have the best customer satisfaction scores?",
+    "reason": "There are no ratings or surveys."
+  },
+  {
+    "id": 39,
+    "type": "unanswerable",
+    "split": "improve",
+    "question": "How many units of each product are in stock right now?",
+    "reason": "There are no stock levels, only the date an item was stocked."
+  },
+  {
+    "id": 40,
+    "type": "unanswerable",
+    "split": "final",
+    "question": "Which store got the best return on its marketing spend?",
+    "reason": "There is no marketing spend data."
+  }
+]
