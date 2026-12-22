@@ -80,18 +80,71 @@ FROM Store_Sales_View
 GROUP BY store_city
 ORDER BY Total_Revenue DESC;
 
---Average Revenue per Store
+--Average Line Item Value by Store
 SELECT
     store_name,
-    ROUND(AVG(Sales),2) AS Average_Revenue
+    ROUND(AVG(Sales),2) AS Average_Line_Item_Revenue
 FROM Store_Sales_View
 GROUP BY store_name
-ORDER BY Average_Revenue DESC;
+ORDER BY Average_Line_Item_Revenue DESC;
 
---Average Profit per Store
+--Average Line Item Profit by Store
 SELECT
     store_name,
-    ROUND(AVG(Profit),2) AS Average_Profit
+    ROUND(AVG(Profit),2) AS Average_Line_Item_Profit
 FROM Store_Sales_View
 GROUP BY store_name
-ORDER BY Average_Profit DESC;
+ORDER BY Average_Line_Item_Profit DESC;
+
+--Store Ranking on a Like-for-Like Year (1998)
+--11 of the 24 stores have no 1997 sales, so two-year totals favour the
+--13 stores that traded in both years. 1998 is the only year all 24 traded.
+WITH StoreYear AS
+(
+    SELECT
+        store_id,
+        store_name,
+        store_type,
+        SUM(CASE WHEN YEAR(transaction_date) = 1997 THEN Sales END) AS Revenue_1997,
+        SUM(CASE WHEN YEAR(transaction_date) = 1998 THEN Sales END) AS Revenue_1998,
+        SUM(Sales) AS Two_Year_Revenue
+    FROM Store_Sales_View
+    GROUP BY
+        store_id,
+        store_name,
+        store_type
+)
+SELECT
+    store_name,
+    store_type,
+    Revenue_1997,
+    Revenue_1998,
+    RANK() OVER (ORDER BY Revenue_1998 DESC) AS Rank_1998,
+    RANK() OVER (ORDER BY Two_Year_Revenue DESC) AS Rank_Two_Year,
+    ROUND((Revenue_1998 - Revenue_1997) * 100.0 / Revenue_1997, 1) AS Growth_Percentage
+FROM StoreYear
+ORDER BY Rank_1998;
+
+--Where the 1998 Growth Came From: Existing vs New Stores
+WITH StoreYear AS
+(
+    SELECT
+        store_id,
+        SUM(CASE WHEN YEAR(transaction_date) = 1997 THEN Sales ELSE 0 END) AS Revenue_1997,
+        SUM(CASE WHEN YEAR(transaction_date) = 1998 THEN Sales ELSE 0 END) AS Revenue_1998
+    FROM Sales_View
+    GROUP BY store_id
+)
+SELECT
+    CASE WHEN Revenue_1997 > 0 THEN 'Existing stores' ELSE 'New stores in 1998' END AS Store_Group,
+    COUNT(*) AS Stores,
+    SUM(Revenue_1997) AS Revenue_1997,
+    SUM(Revenue_1998) AS Revenue_1998,
+    ROUND((SUM(Revenue_1998) - SUM(Revenue_1997)) * 100.0 / NULLIF(SUM(Revenue_1997), 0), 1) AS Growth_Percentage,
+    ROUND(
+        (SUM(Revenue_1998) - SUM(Revenue_1997)) * 100.0 /
+        SUM(SUM(Revenue_1998) - SUM(Revenue_1997)) OVER (),
+        1
+    ) AS Share_Of_Growth_Percentage
+FROM StoreYear
+GROUP BY CASE WHEN Revenue_1997 > 0 THEN 'Existing stores' ELSE 'New stores in 1998' END;

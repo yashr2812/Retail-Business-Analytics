@@ -7,8 +7,7 @@ UNION ALL
 
 SELECT *
 FROM Transactions_1998;
-
-
+GO
 
 
 CREATE VIEW Sales_View AS
@@ -51,7 +50,31 @@ FROM Transactions t
 
 JOIN Products p
 ON t.product_id = p.product_id;
+GO
 
+
+/* The data has no order number. One order = everything a customer bought
+   in one store on one day. */
+CREATE VIEW Orders_View AS
+
+SELECT
+
+customer_id,
+store_id,
+transaction_date,
+
+COUNT(*) AS Line_Items,
+SUM(quantity) AS Units,
+SUM(Sales) AS Order_Value,
+SUM(Profit) AS Order_Profit
+
+FROM Sales_View
+
+GROUP BY
+customer_id,
+store_id,
+transaction_date;
+GO
 
 
 CREATE VIEW Customer_Sales_View AS
@@ -81,6 +104,7 @@ FROM Sales_View sv
 JOIN Customers c
 
 ON sv.customer_id = c.customer_id;
+GO
 
 
 CREATE VIEW Store_Sales_View AS
@@ -190,4 +214,3 @@ JOIN Regions r
 
 ON s.region_id = r.region_id;
 GO
-

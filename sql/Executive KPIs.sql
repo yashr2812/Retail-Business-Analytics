@@ -19,9 +19,13 @@ FROM Sales_View;
 SELECT SUM(Profit) AS Total_Profit
 FROM Sales_View;
 
---Total Orders
-SELECT COUNT(*) AS Total_Orders
+--Total Line Items
+SELECT COUNT(*) AS Total_Line_Items
 FROM Transactions;
+
+--Total Orders (one customer, one store, one day)
+SELECT COUNT(*) AS Total_Orders
+FROM Orders_View;
 
 --Total Customers
 SELECT COUNT(DISTINCT customer_id) as Total_Customers
@@ -33,13 +37,18 @@ FROM Transactions;
 
 --Average Order Value (AOV)
 SELECT
-    ROUND(SUM(Sales) / COUNT(*), 2) AS Average_Order_Value
+    ROUND(AVG(Order_Value), 2) AS Average_Order_Value
+FROM Orders_View;
+
+--Average Line Item Value
+SELECT
+    ROUND(SUM(Sales) / COUNT(*), 2) AS Average_Line_Item_Value
 FROM Sales_View;
 
 --Average Profit per Order
 SELECT
-    ROUND(SUM(Profit) / COUNT(*), 2) AS Average_Profit_Per_Order
-FROM Sales_View;
+    ROUND(AVG(Order_Profit), 2) AS Average_Profit_Per_Order
+FROM Orders_View;
 
 --Overall Profit Margin
 SELECT

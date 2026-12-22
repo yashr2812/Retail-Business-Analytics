@@ -112,7 +112,7 @@ SELECT
     SUM(Sales) AS Daily_Sales
 FROM Sales_View
 GROUP BY transaction_date
-ORDER BY transaction_date
+ORDER BY transaction_date;
 
 --Revenue Contribution of Each Brand
 SELECT

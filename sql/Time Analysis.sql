@@ -89,7 +89,7 @@ SELECT
     YEAR(transaction_date) AS Year,
     MONTH(transaction_date) AS Month,
     COUNT(*) AS Total_Orders
-FROM Sales_View
+FROM Orders_View
 GROUP BY
     YEAR(transaction_date),
     MONTH(transaction_date)
@@ -110,13 +110,13 @@ ORDER BY
     Year,
     Month;
 
---Average Daily Revenue
+--Average Daily Revenue by Year
 SELECT
-    transaction_date,
-    AVG(Sales) AS Average_Daily_Revenue
+    YEAR(transaction_date) AS Sales_Year,
+    ROUND(SUM(Sales) / COUNT(DISTINCT transaction_date), 2) AS Average_Daily_Revenue
 FROM Sales_View
-GROUP BY transaction_date
-ORDER BY transaction_date;
+GROUP BY YEAR(transaction_date)
+ORDER BY Sales_Year;
 
 --Highest Revenue Day
 SELECT TOP 1
