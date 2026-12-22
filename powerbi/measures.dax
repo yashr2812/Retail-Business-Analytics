@@ -1,0 +1,136 @@
+// Maven Market: core KPI measures
+//
+// HOW TO ADD THEM TO mavend.pbix
+// 1. Open mavend.pbix in Power BI Desktop and go to DAX query view (left-hand bar).
+// 2. Paste this whole file into a query tab and press Run.
+// 3. Compare the result with the expected values at the bottom of this file.
+// 4. Select "Update model with changes" to save all 10 measures to the model.
+//
+// NOTES
+// - One order = one customer, one store, one day. The data has no order number.
+// - Slice by store, product, brand or customer. Return Rate % and Returned Retail
+//   Value cannot be sliced by customer, because returns carry no customer_id.
+// - The Calendar table has no relationships in this model, so do not put these
+//   measures on a Calendar date axis. Same-Store Growth % and New-Store Share of
+//   Growth % already compare 1998 with 1997, so use them without a year filter.
+
+DEFINE
+    /// Revenue at retail price, both years.
+    MEASURE 'Total Transactions'[Total Revenue] =
+        SUM ( 'Total Transactions'[Sales_Total] )
+
+    /// Profit as a share of revenue.
+    MEASURE 'Total Transactions'[Profit Margin %] =
+        DIVIDE ( SUM ( 'Total Transactions'[Profit_Total] ), [Total Revenue] )
+
+    /// Number of orders (one customer, one store, one day).
+    MEASURE 'Total Transactions'[Orders] =
+        COUNTROWS (
+            SUMMARIZE (
+                'Total Transactions',
+                'Total Transactions'[customer_id],
+                'Total Transactions'[store_id],
+                'Total Transactions'[transaction_date]
+            )
+        )
+
+    /// Average revenue per order.
+    MEASURE 'Total Transactions'[Average Order Value] =
+        DIVIDE ( [Total Revenue], [Orders] )
+
+    /// Share of buyers with two or more orders.
+    MEASURE 'Total Transactions'[Repeat Rate %] =
+        VAR Buyers = VALUES ( 'Total Transactions'[customer_id] )
+        VAR RepeatBuyers = FILTER ( Buyers, [Orders] >= 2 )
+        RETURN
+            DIVIDE ( COUNTROWS ( RepeatBuyers ), COUNTROWS ( Buyers ) )
+
+    /// Units returned as a share of units sold.
+    MEASURE 'Total Transactions'[Return Rate %] =
+        DIVIDE (
+            SUM ( 'MavenMarket Returns_1997-1998'[quantity] ),
+            SUM ( 'Total Transactions'[quantity] )
+        )
+
+    /// Returned units at retail price. The existing "Returns" column is at cost.
+    MEASURE 'Total Transactions'[Returned Retail Value] =
+        SUMX (
+            'MavenMarket Returns_1997-1998',
+            'MavenMarket Returns_1997-1998'[quantity]
+                * RELATED ( 'MavenMarket Products'[product_retail_price] )
+        )
+
+    /// 1998 revenue: the only year in which all 24 stores traded.
+    MEASURE 'Total Transactions'[Revenue 1998] =
+        CALCULATE (
+            [Total Revenue],
+            'Total Transactions'[transaction_date] >= DATE ( 1998, 1, 1 )
+                && 'Total Transactions'[transaction_date] < DATE ( 1999, 1, 1 )
+        )
+
+    /// 1998 vs 1997 growth, counting only stores that also traded in 1997.
+    MEASURE 'Total Transactions'[Same-Store Growth %] =
+        VAR ExistingStores =
+            CALCULATETABLE (
+                VALUES ( 'Total Transactions'[store_id] ),
+                'Total Transactions'[transaction_date] < DATE ( 1998, 1, 1 ),
+                REMOVEFILTERS ( 'MavenMarket Products' ),
+                REMOVEFILTERS ( 'MavenMarket Customers' )
+            )
+        VAR Revenue1997 =
+            CALCULATE (
+                [Total Revenue],
+                'Total Transactions'[transaction_date] < DATE ( 1998, 1, 1 )
+            )
+        VAR Existing1998 =
+            CALCULATE ( [Revenue 1998], KEEPFILTERS ( ExistingStores ) )
+        RETURN
+            IF (
+                NOT ISBLANK ( Revenue1997 ),
+                DIVIDE ( Existing1998 - Revenue1997, Revenue1997 )
+            )
+
+    /// Share of the 1997 to 1998 revenue increase that came from stores with no 1997 sales.
+    MEASURE 'Total Transactions'[New-Store Share of Growth %] =
+        VAR ExistingStores =
+            CALCULATETABLE (
+                VALUES ( 'Total Transactions'[store_id] ),
+                'Total Transactions'[transaction_date] < DATE ( 1998, 1, 1 ),
+                REMOVEFILTERS ( 'MavenMarket Products' ),
+                REMOVEFILTERS ( 'MavenMarket Customers' )
+            )
+        VAR Revenue1997 =
+            CALCULATE (
+                [Total Revenue],
+                'Total Transactions'[transaction_date] < DATE ( 1998, 1, 1 )
+            )
+        VAR Existing1998 =
+            CALCULATE ( [Revenue 1998], KEEPFILTERS ( ExistingStores ) )
+        RETURN
+            DIVIDE ( [Revenue 1998] - Existing1998, [Revenue 1998] - Revenue1997 )
+
+EVALUATE
+ROW (
+    "Total Revenue", [Total Revenue],
+    "Profit Margin %", [Profit Margin %],
+    "Orders", [Orders],
+    "Average Order Value", [Average Order Value],
+    "Repeat Rate %", [Repeat Rate %],
+    "Return Rate %", [Return Rate %],
+    "Returned Retail Value", [Returned Retail Value],
+    "Revenue 1998", [Revenue 1998],
+    "Same-Store Growth %", [Same-Store Growth %],
+    "New-Store Share of Growth %", [New-Store Share of Growth %]
+)
+
+// EXPECTED VALUES (calculated from the CSV files)
+// Total Revenue                1,764,546.44
+// Profit Margin %              0.5967   (59.7%)
+// Orders                       58,381
+// Average Order Value          30.22
+// Repeat Rate %                0.8615   (86.1%)
+// Return Rate %                0.0099   (0.99%)
+// Returned Retail Value        17,432.40
+// Revenue 1998                 1,199,308.31
+// Same-Store Growth %          0.0840   (8.4%)
+// New-Store Share of Growth %  0.9251   (92.5%)
